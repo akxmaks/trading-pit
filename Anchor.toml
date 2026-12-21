@@ -1,0 +1,13 @@
+[toolchain]
+anchor_version = "1.0.2"
+
+[features]
+resolution = true
+skip-lint = true
+
+[programs.devnet]
+trading_pit = "455xA2qHVf2NQEuTikXKeRCPcRaNJq4Ykub8VtF5Z69S"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
