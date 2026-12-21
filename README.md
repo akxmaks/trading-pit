@@ -7,7 +7,7 @@ You shout BUY or SELL with a tap, and your order moves the shared price for ever
 Every shout is a real transaction. Market news is drawn by a verifiable random function and hits the whole room at once.
 At the closing bell the program marks every book to the last price, crowns the winner and commits the table to Solana.
 
-**Play:** https://trading-pit.vercel.app
+**Play:** https://trading-pit-game.vercel.app
 
 ## How to play
 
