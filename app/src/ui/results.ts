@@ -1,6 +1,7 @@
 import { JACKETS, explorerAddress, explorerTx } from "../config";
 import { PitView, formatMoney } from "../game/view";
 import { h } from "./dom";
+import { confetti } from "./effects";
 
 type Actions = { ringBell: () => void; lobby: () => void };
 
@@ -21,7 +22,8 @@ export class Results {
   }
 
   update(view: PitView, tableAddress: string): void {
-    const show = view.phase === "closed";
+    const fresh = Date.now() / 1000 - view.table.endTs < 75;
+    const show = view.phase === "closed" && (fresh || (view.me?.trades ?? 0) > 0);
     this.el.hidden = !show;
     if (!show || this.shownRound === view.table.round) return;
     this.shownRound = view.table.round;
@@ -33,7 +35,7 @@ export class Results {
     const rows = view.traders.map((trader) =>
       h(
         "li",
-        { class: `result-row${trader.isMe ? " is-me" : ""}` },
+        { class: `result-row${trader.isMe ? " is-me" : ""}${trader.rank <= 3 && trader.trades > 0 ? ` medal-${trader.rank}` : ""}` },
         h("span", { class: "result-rank" }, `${trader.rank}`),
         h("span", { class: "result-jacket", style: `background:${JACKETS[trader.jacket % JACKETS.length].color}` }),
         h("span", { class: "result-name" }, trader.isMe ? `${trader.name} (you)` : trader.name),
@@ -68,5 +70,6 @@ export class Results {
       ),
     ];
     this.body.replaceChildren(...parts.filter((part): part is Node => part !== null));
+    if (winner) confetti(this.el, winner.isMe ? 80 : 46);
   }
 }

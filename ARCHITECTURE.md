@@ -59,6 +59,8 @@ trading-pit/
         │   ├── controls.ts         buy and sell by tap, key and swipe
         │   ├── tape.ts             ticker tape of fills and news
         │   ├── results.ts          round result and hall of fame
+        │   ├── ticker.ts           scrolling ticker of fills, news and prices
+        │   ├── effects.ts          flying tickets, screen quake, bell stamps, confetti
         │   └── sound.ts            bell, fills and news chime made with Web Audio
         └── styles/
             ├── base.css            tokens, type, layout

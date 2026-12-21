@@ -217,8 +217,47 @@ button {
   box-shadow: 0 0 0 3px #1d2433;
 }
 
+.lobby .ticker {
+  margin: 36px -20px 0;
+}
+
 .tables {
-  margin-top: 44px;
+  margin-top: 32px;
+}
+
+.tables-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 14px;
+}
+
+.tables-head h2 {
+  margin: 0;
+}
+
+.floor-stats {
+  display: flex;
+  gap: 22px;
+  margin: 0;
+}
+
+.floor-stats div {
+  display: grid;
+}
+
+.floor-stats dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.floor-stats dd {
+  margin: 0;
+  font: 800 26px/1 var(--display);
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
 }
 
 .tables h2,

@@ -1,17 +1,19 @@
-import { TABLE_NAMES } from "../config";
-import { SIDE_BUY, SIDE_NEWS, STATUS_LIVE } from "../chain/codec";
+import { CONTRACT_CODE, TABLE_NAMES } from "../config";
+import { SIDE_BUY, SIDE_NEWS, STATUS_CLOSED, STATUS_LIVE } from "../chain/codec";
 import { Locals } from "../game/bots";
 import { headline } from "../game/headlines";
 import { loadProfile } from "../game/profile";
 import { PitSession } from "../game/session";
-import { PitView, formatClock } from "../game/view";
+import { PitView, formatClock, formatPrice } from "../game/view";
 import { Board } from "./board";
 import { Controls } from "./controls";
 import { ICONS, h, icon } from "./dom";
+import { flyTicket, quake, stamp } from "./effects";
 import { PitFloor } from "./pit";
 import { Results } from "./results";
 import { sound } from "./sound";
 import { Tape } from "./tape";
+import { Ticker } from "./ticker";
 
 export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void } => {
   const session = new PitSession(tableId);
@@ -22,6 +24,12 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
   const tape = new Tape();
   const controls = new Controls((side, size) => void session.trade(side, size));
   const results = new Results({ ringBell: () => void ringBell(), lobby: () => (location.hash = "") });
+  const ticker = new Ticker("Recent fills and news");
+  ticker.replace([
+    { label: CONTRACT_CODE, value: "pork bellies, March", tone: "plain" },
+    { label: TABLE_NAMES[tableId] ?? `Pit ${tableId}`, value: "open outcry on the rollup", tone: "plain" },
+    { label: "News", value: "drawn by VRF every 15 s", tone: "news" },
+  ]);
   controls.bindSwipe(floor.el);
 
   const clock = h("strong", { class: "bar-clock" }, "--:--");
@@ -77,6 +85,7 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
 
   const showFlash = (newsId: number) => {
     const item = headline(newsId);
+    quake(screen, item.bps >= 0, Math.abs(item.bps) >= 1000);
     flashText.textContent = item.text;
     flashImpact.textContent = `${item.bps >= 0 ? "+" : "−"}${Math.abs(item.bps / 100).toFixed(1)}%`;
     flash.className = `flash ${item.bps >= 0 ? "up" : "down"}`;
@@ -101,7 +110,7 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
       stageButton.onclick = () => void takeSeat();
       return;
     }
-    if (view.phase === "lobby") {
+    if (view.phase === "lobby" || view.phase === "closed") {
       stage.hidden = false;
       stageTitle.textContent = view.traders.length > 1 ? `${view.traders.length} traders on the floor` : "You are alone. Call the locals or invite a friend.";
       stageButton.textContent = "Ring the opening bell";
@@ -130,13 +139,17 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
     if (view.table.round !== lastRound || view.table.status !== lastStatus) {
       if (lastStatus !== -1 && view.table.status === STATUS_LIVE && view.table.round !== lastRound) {
         sound.bell();
+        stamp("Market open", "open");
         tape.reset();
         status.textContent = "Opening bell. Shout your trades.";
         root.classList.remove("bell-flash");
         void root.offsetWidth;
         root.classList.add("bell-flash");
       }
-      if (lastStatus === STATUS_LIVE && view.table.status !== STATUS_LIVE) sound.bell();
+      if (lastStatus === STATUS_LIVE && view.table.status === STATUS_CLOSED) {
+        sound.bell();
+        stamp("Closing bell", "close");
+      }
       lastRound = view.table.round;
       lastStatus = view.table.status;
     }
@@ -144,6 +157,16 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
 
   session.on("ticks", (ticks, table) => {
     tape.push(ticks, table);
+    ticker.push(
+      ticks.map((tick) => {
+        if (tick.side === SIDE_NEWS) {
+          const item = headline(tick.news);
+          return { label: "Wire", value: `${item.text} ${item.bps >= 0 ? "+" : "−"}${Math.abs(item.bps / 100).toFixed(1)}%`, tone: "news" as const };
+        }
+        const name = table.seats.find((seat) => seat.index === tick.seat)?.name ?? "Trader";
+        return { label: name, value: `${tick.size} @ ${formatPrice(tick.price)}`, tone: tick.side === SIDE_BUY ? ("up" as const) : ("down" as const) };
+      }),
+    );
     for (const tick of ticks) {
       floor.shout(tick);
       if (tick.side === SIDE_NEWS) showFlash(tick.news);
@@ -154,6 +177,7 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
 
   session.on("fill", (result, side) => {
     if (!result.error) {
+      flyTicket(controls.buttonFor(side), floor.myFigure(), side === SIDE_BUY);
       controls.showFill(result);
       sound.fill(side === SIDE_BUY);
     }
@@ -167,28 +191,27 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
   session.on("commit", (signature) => results.setCommit(signature));
 
   board.el.append(flash);
-  root.replaceChildren(
+  const screen = h("div", { class: "pit-screen" });
+  root.replaceChildren(screen);
+  screen.append(
+    h(
+      "header",
+      { class: "pit-bar" },
+      h("a", { class: "icon-button", href: "#", "aria-label": "Back to the lobby" }, icon(ICONS.back, 20)),
+      h("div", { class: "bar-title" }, h("strong", {}, TABLE_NAMES[tableId] ?? `Pit ${tableId}`), roundLabel),
+      h("div", { class: "bar-time" }, clock, newsLabel),
+      crewButton,
+      soundButton,
+    ),
+    ticker.el,
     h(
       "div",
-      { class: "pit-screen" },
-      h(
-        "header",
-        { class: "pit-bar" },
-        h("a", { class: "icon-button", href: "#", "aria-label": "Back to the lobby" }, icon(ICONS.back, 20)),
-        h("div", { class: "bar-title" }, h("strong", {}, TABLE_NAMES[tableId] ?? `Pit ${tableId}`), roundLabel),
-        h("div", { class: "bar-time" }, clock, newsLabel),
-        crewButton,
-        soundButton,
-      ),
-      h(
-        "div",
-        { class: "pit-grid" },
-        h("div", { class: "area-board" }, board.el),
-        h("div", { class: "area-floor" }, h("div", { class: "floor-wrap" }, floor.el, stage), controls.el, status),
-        h("div", { class: "area-tape" }, tape.el),
-      ),
-      results.el,
+      { class: "pit-grid" },
+      h("div", { class: "area-board" }, board.el),
+      h("div", { class: "area-floor" }, h("div", { class: "floor-wrap" }, floor.el, stage), controls.el, status),
+      h("div", { class: "area-tape" }, tape.el),
     ),
+    results.el,
   );
 
   void session.open().then(async () => {
@@ -209,6 +232,7 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
       window.removeEventListener("pagehide", leaveFloor);
       leaveFloor();
       session.close();
+      ticker.stop();
       window.clearTimeout(flashTimer);
     },
   };

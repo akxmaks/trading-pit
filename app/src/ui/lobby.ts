@@ -6,6 +6,7 @@ import { loadProfile, saveProfile } from "../game/profile";
 import { PitView, Trader, formatClock, formatPct, formatPrice, phaseOf } from "../game/view";
 import { h } from "./dom";
 import { PitFloor } from "./pit";
+import { Ticker } from "./ticker";
 
 const DEMO_NAMES = ["Big Al", "Rosie", "Lefty", "Moose", "Mags", "Duke"];
 
@@ -63,6 +64,18 @@ export const mountLobby = (root: HTMLElement): { dispose(): void } => {
   paintSwatches();
 
   const tableList = h("ol", { class: "table-list" });
+  const ticker = new Ticker("Prices on the floor");
+  ticker.replace([{ label: CONTRACT, value: "open outcry on a MagicBlock Ephemeral Rollup", tone: "plain" }]);
+  const statFills = h("strong", {}, "—");
+  const statRounds = h("strong", {}, "—");
+  const statFloor = h("strong", {}, "—");
+  const stats = h(
+    "dl",
+    { class: "floor-stats" },
+    h("div", {}, h("dt", {}, "Fills on-chain"), h("dd", {}, statFills)),
+    h("div", {}, h("dt", {}, "Rounds settled"), h("dd", {}, statRounds)),
+    h("div", {}, h("dt", {}, "On the floor now"), h("dd", {}, statFloor)),
+  );
   const enter = (id: number) => {
     saveProfile({ name: nameInput.value.trim() || profile.name, jacket: profile.jacket });
     location.hash = `#/pit/${id}`;
@@ -101,7 +114,20 @@ export const mountLobby = (root: HTMLElement): { dispose(): void } => {
   const refresh = async () => {
     try {
       const datas = await rollup.readMany(TABLE_IDS.map(tableAddress));
-      tableList.replaceChildren(...TABLE_IDS.map((id, i) => row(id, datas[i] ? decodeTable(datas[i] as Uint8Array) : null)));
+      const tables = datas.map((data) => (data ? decodeTable(data) : null));
+      tableList.replaceChildren(...TABLE_IDS.map((id, i) => row(id, tables[i])));
+      const live = tables.filter((table): table is Table => table !== null);
+      statFills.textContent = live.reduce((sum, table) => sum + table.totalTrades, 0).toLocaleString("en-US");
+      statRounds.textContent = live.reduce((sum, table) => sum + table.roundsPlayed, 0).toLocaleString("en-US");
+      statFloor.textContent = live.reduce((sum, table) => sum + table.seatCount, 0).toLocaleString("en-US");
+      ticker.replace(
+        TABLE_IDS.flatMap((id, i) => {
+          const table = tables[i];
+          if (!table) return [];
+          const change = ((table.price - table.openPrice) / table.openPrice) * 100;
+          return [{ label: TABLE_NAMES[id], value: `${formatPrice(table.price)} ${formatPct(change)}`, tone: change > 0 ? ("up" as const) : change < 0 ? ("down" as const) : ("plain" as const) }];
+        }),
+      );
     } catch {
       tableList.replaceChildren(h("li", { class: "table-row" }, "Cannot reach the rollup right now. Retrying."));
     }
@@ -135,7 +161,8 @@ export const mountLobby = (root: HTMLElement): { dispose(): void } => {
         ),
         h("div", { class: "hero-pit" }, floor.el),
       ),
-      h("section", { class: "tables" }, h("h2", {}, "Pick a pit"), tableList),
+      ticker.el,
+      h("section", { class: "tables" }, h("div", { class: "tables-head" }, h("h2", {}, "Pick a pit"), stats), tableList),
       h(
         "section",
         { class: "how" },
@@ -156,6 +183,7 @@ export const mountLobby = (root: HTMLElement): { dispose(): void } => {
     dispose() {
       window.clearInterval(demoTimer);
       window.clearInterval(refreshTimer);
+      ticker.stop();
     },
   };
 };

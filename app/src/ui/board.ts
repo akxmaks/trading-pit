@@ -103,12 +103,19 @@ export class Board {
     ctx.beginPath();
     points.forEach((value, i) => (i ? ctx.lineTo(x(i), y(value)) : ctx.moveTo(x(i), y(value))));
     ctx.strokeStyle = "#ffb21e";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.lineJoin = "round";
+    ctx.shadowColor = "rgba(255,178,30,0.7)";
+    ctx.shadowBlur = 10;
     ctx.stroke();
+    ctx.shadowBlur = 0;
 
     const lastX = x(points.length - 1);
     const lastY = y(points[points.length - 1]);
+    ctx.fillStyle = "rgba(255,178,30,0.25)";
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 9, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = "#ffb21e";
     ctx.beginPath();
     ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);

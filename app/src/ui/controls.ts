@@ -101,6 +101,10 @@ export class Controls {
     this.onTrade(side, this.clip);
   }
 
+  buttonFor(side: number): HTMLButtonElement {
+    return side === SIDE_BUY ? this.buy : this.sell;
+  }
+
   showFill(result: SendResult): void {
     if (result.error || !result.signature) return;
     this.latency.textContent = `filled in ${result.ms} ms`;

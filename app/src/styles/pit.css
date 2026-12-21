@@ -91,19 +91,197 @@
   gap: 12px;
 }
 
+@property --led {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffb21e;
+}
+
 .board-price {
+  --led: #ffb21e;
   font: 900 clamp(52px, 14vw, 112px)/0.9 var(--display);
   font-variant-numeric: tabular-nums;
-  color: var(--amber);
-  text-shadow: 0 0 22px rgba(255, 178, 30, 0.35);
+  color: transparent;
+  background-image: radial-gradient(circle at 50% 50%, var(--led) 0 1.5px, color-mix(in srgb, var(--led) 35%, transparent) 1.85px, transparent 2.2px);
+  background-size: 4px 4px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--led) 55%, transparent));
 }
 
 .board-price.tick-up {
-  animation: tick-up 0.5s ease-out;
+  animation: tick-up 0.6s ease-out;
 }
 
 .board-price.tick-down {
-  animation: tick-down 0.5s ease-out;
+  animation: tick-down 0.6s ease-out;
+}
+
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: calc(var(--radius-m) - 3px);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.045) 0 1px, transparent 1.4px);
+  background-size: 4px 4px;
+  pointer-events: none;
+}
+
+.board::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-m);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 40%);
+  pointer-events: none;
+}
+
+.ticker {
+  position: relative;
+  overflow: hidden;
+  margin: 0 -14px 12px;
+  padding: 7px 0;
+  background: #0a1328;
+  border-block: 1px solid #22345c;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.ticker-item {
+  padding: 0 18px;
+  font: 600 14px/1 var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  border-right: 1px solid #22345c;
+}
+
+.ticker-item b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ticker-item.up {
+  color: #47d68a;
+}
+
+.ticker-item.down {
+  color: #ff6b6b;
+}
+
+.ticker-item.news {
+  color: var(--amber);
+}
+
+.fly-ticket {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: var(--slip);
+  color: #148a4c;
+  font: 900 13px/1 var(--display);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  border-left: 4px solid var(--bid);
+}
+
+.fly-ticket.sell {
+  color: #c62828;
+  border-left-color: var(--offer);
+}
+
+.pit-screen.quake {
+  animation: quake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.pit-screen.pulse-up::before,
+.pit-screen.pulse-down::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  animation: fade 0.9s ease-out forwards;
+}
+
+.pit-screen.pulse-up::before {
+  background: radial-gradient(circle at 50% 30%, transparent 40%, rgba(47, 191, 113, 0.35));
+}
+
+.pit-screen.pulse-down::before {
+  background: radial-gradient(circle at 50% 30%, transparent 40%, rgba(239, 75, 75, 0.4));
+}
+
+.stamp {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.stamp span {
+  padding: 10px 26px;
+  border: 6px solid currentColor;
+  border-radius: 10px;
+  font: 900 clamp(48px, 13vw, 110px)/0.95 var(--display);
+  text-transform: none;
+  background: rgba(9, 18, 36, 0.55);
+  animation: stamp 1.7s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.stamp-open {
+  color: var(--bid);
+}
+
+.stamp-close {
+  color: var(--amber);
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -20px;
+  width: 14px;
+  height: 9px;
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  animation-name: confetti;
+  animation-timing-function: cubic-bezier(0.25, 0.4, 0.5, 1);
+  animation-fill-mode: forwards;
+}
+
+.result-row.medal-1 .result-rank {
+  color: #c08a00;
+}
+
+.result-row.medal-2 .result-rank {
+  color: #7b8794;
+}
+
+.result-row.medal-3 .result-rank {
+  color: #a0623a;
+}
+
+.result-row.medal-1 {
+  background: linear-gradient(90deg, #fff3c4, #fff 60%);
 }
 
 .board-side {
@@ -203,44 +381,25 @@
 }
 
 .pit-floor .rail {
-  fill: none;
-  stroke: var(--rail);
-  stroke-width: 7;
-  stroke-linejoin: round;
+  stroke: #3d220d;
+  stroke-width: 1.5;
 }
 
-.pit-floor .step-1 {
-  fill: #1c2f57;
-  stroke: #2b4275;
-  stroke-width: 2;
+.well-glow {
+  stroke: rgba(255, 178, 30, 0.28);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px rgba(255, 178, 30, 0.45));
 }
 
-.pit-floor .step-2 {
-  fill: #182a4e;
-  stroke: #2b4275;
-  stroke-width: 2;
-}
-
-.pit-floor .step-3 {
-  fill: #142443;
-  stroke: #2b4275;
-  stroke-width: 2;
-}
-
-.pit-floor .well {
-  fill: #0d1a33;
-  stroke: rgba(255, 178, 30, 0.35);
-  stroke-width: 2;
-}
-
-.pit-floor.shock .well {
+.pit-floor.shock .well-glow {
   animation: shock 0.9s ease-out;
 }
 
 .well-price {
-  font: 900 34px/1 var(--display);
+  font: 900 36px/1 var(--display);
   fill: var(--amber);
   font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 0 6px rgba(255, 178, 30, 0.45));
 }
 
 .well-note {
@@ -249,14 +408,36 @@
 }
 
 .open-seat {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.18);
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: rgba(255, 255, 255, 0.2);
   stroke-width: 2;
   stroke-dasharray: 4 5;
 }
 
+.ticket {
+  animation: ticket-drop 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
 .trader .shadow {
-  fill: rgba(0, 0, 0, 0.35);
+  fill: rgba(0, 0, 0, 0.4);
+}
+
+.trader .leader-ring {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2.5;
+  opacity: 0;
+}
+
+.trader.leader .leader-ring {
+  opacity: 1;
+  animation: ring 1.6s ease-in-out infinite;
+}
+
+.trader .body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
 }
 
 .trader .jacket {
@@ -268,6 +449,31 @@
   fill: var(--slip);
 }
 
+.trader .mouth-open {
+  opacity: 0;
+}
+
+.trader.shout-buy .mouth,
+.trader.shout-sell .mouth,
+.trader.startle .mouth {
+  opacity: 0;
+}
+
+.trader.shout-buy .mouth-open,
+.trader.shout-sell .mouth-open,
+.trader.startle .mouth-open {
+  opacity: 1;
+}
+
+.trader.shout-buy .body,
+.trader.shout-sell .body {
+  animation: hop 0.34s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.trader.startle .body {
+  animation: startle 0.6s ease-out;
+}
+
 .badge-code {
   font: 800 7px/1 var(--text);
   fill: #1d2433;
@@ -276,28 +482,30 @@
 .trader-name {
   font: 800 14px/1 var(--display);
   fill: var(--ink);
+  paint-order: stroke;
+  stroke: rgba(8, 16, 34, 0.85);
+  stroke-width: 3px;
 }
 
 .trader-pnl {
   font: 700 11px/1 var(--text);
   fill: var(--muted);
   font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: rgba(8, 16, 34, 0.85);
+  stroke-width: 3px;
 }
 
 .trader-pnl.up {
-  fill: var(--bid);
+  fill: #47d68a;
 }
 
 .trader-pnl.down {
-  fill: var(--offer);
+  fill: #ff6b6b;
 }
 
 .trader.is-me .trader-name {
   fill: var(--amber);
-}
-
-.trader.leader .shadow {
-  fill: rgba(255, 178, 30, 0.45);
 }
 
 .trader .arm {
@@ -308,14 +516,17 @@
 }
 
 .trader.shout-buy .arm,
-.trader.shout-sell .arm {
+.trader.shout-sell .arm,
+.trader.startle .arm {
   transform: rotate(0deg);
 }
 
 .trader .bubble {
   opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transform: translateY(6px) scale(0.85);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: opacity 0.15s ease, transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
 .trader .bubble text {
@@ -329,13 +540,6 @@
   transform: none;
 }
 
-.trader.shout-buy .bubble rect {
-  fill: var(--bid);
-}
-
-.trader.shout-sell .bubble rect {
-  fill: var(--offer);
-}
 
 .stage {
   position: absolute;
@@ -778,6 +982,62 @@
   animation: fade 1.2s ease-out forwards;
 }
 
+@media (max-width: 959px) {
+  .ticker {
+    padding: 5px 0;
+    margin-bottom: 10px;
+  }
+
+  .ticker-item {
+    font-size: 13px;
+  }
+
+  .board-price {
+    font-size: clamp(46px, 13vw, 96px);
+  }
+
+  .board-chart {
+    height: 72px;
+  }
+
+  .floor-wrap {
+    max-width: min(520px, 38dvh + 14px);
+  }
+
+  .shout {
+    min-height: 66px;
+  }
+
+  .shout-word {
+    font-size: 32px;
+  }
+
+  .shout svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .controls {
+    gap: 8px;
+  }
+
+  .flash {
+    padding: 6px 10px;
+  }
+
+  .flash-text {
+    font-size: 17px;
+  }
+
+  .flash-impact {
+    font-size: 24px;
+  }
+
+  .flash-proof {
+    font-size: 11px;
+  }
+}
+
 @media (min-width: 960px) {
   .pit-screen {
     padding-top: 18px;
@@ -838,15 +1098,58 @@
 
 @keyframes tick-up {
   from {
-    color: var(--bid);
-    text-shadow: 0 0 26px rgba(47, 191, 113, 0.7);
+    --led: #4dff9a;
   }
 }
 
 @keyframes tick-down {
   from {
-    color: var(--offer);
-    text-shadow: 0 0 26px rgba(239, 75, 75, 0.7);
+    --led: #ff5a5a;
+  }
+}
+
+@keyframes quake {
+  10%,
+  90% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  20%,
+  80% {
+    transform: translate3d(4px, 1px, 0);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate3d(-6px, -1px, 0);
+  }
+  40%,
+  60% {
+    transform: translate3d(6px, 1px, 0);
+  }
+}
+
+@keyframes stamp {
+  0% {
+    transform: scale(2.4) rotate(-8deg);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+  78% {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.96) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+@keyframes confetti {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
   }
 }
 
@@ -878,10 +1181,37 @@
 }
 
 @keyframes shock {
-  30% {
-    fill: #3a2a05;
-    stroke: var(--amber);
-    stroke-width: 6;
+  25% {
+    stroke: #fff2c4;
+    stroke-width: 10;
+  }
+}
+
+@keyframes ticket-drop {
+  from {
+    transform: translateY(-14px) scale(1.8) rotate(-40deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-7px) scale(1.06);
+  }
+}
+
+@keyframes startle {
+  20% {
+    transform: translateY(-5px) rotate(-4deg);
+  }
+  45% {
+    transform: translateY(-2px) rotate(4deg);
+  }
+}
+
+@keyframes ring {
+  50% {
+    stroke-opacity: 0.35;
   }
 }
 
