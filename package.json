@@ -11,9 +11,6 @@
     "program:build": "cd programs/trading-pit && cargo build-sbf --sbf-out-dir ../../target/deploy",
     "tables": "node scripts/setup-tables.mjs"
   },
-  "dependencies": {
-    "@solana/web3.js": "^1.98.4"
-  },
   "engines": {
     "node": "22.x"
   }
