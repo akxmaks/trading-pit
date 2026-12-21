@@ -9,6 +9,10 @@ At the closing bell the program marks every book to the last price, crowns the w
 
 **Play:** https://trading-pit-game.vercel.app
 
+![A live round on desktop: price board, news flash drawn by VRF, the octagon pit and the tape](docs/pit-desktop.png)
+
+<img src="docs/pit-phone.png" alt="The same round on a phone" width="320">
+
 ## How to play
 
 1. Pick a name and a jacket color, then pick a pit.

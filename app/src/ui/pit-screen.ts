@@ -166,6 +166,7 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
 
   session.on("commit", (signature) => results.setCommit(signature));
 
+  board.el.append(flash);
   root.replaceChildren(
     h(
       "div",
@@ -179,7 +180,6 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
         crewButton,
         soundButton,
       ),
-      flash,
       h(
         "div",
         { class: "pit-grid" },

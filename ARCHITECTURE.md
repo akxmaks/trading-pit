@@ -25,6 +25,9 @@ trading-pit/
 │       ├── market.rs               fills, price impact, equity, ranking, hall of fame
 │       ├── news.rs                 news impacts and the pick from VRF randomness
 │       └── errors.rs               PitError codes
+├── docs/
+│   ├── pit-desktop.png             screenshot for the README
+│   └── pit-phone.png               screenshot for the README
 ├── scripts/
 │   └── setup-tables.mjs            create and delegate the pit tables from the deployer key
 └── app/
