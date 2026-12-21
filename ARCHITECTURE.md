@@ -29,7 +29,8 @@ trading-pit/
 │       └── errors.rs               PitError codes
 ├── docs/
 │   ├── pit-desktop.png             screenshot for the README
-│   └── pit-phone.png               screenshot for the README
+│   ├── pit-phone.png               screenshot for the README
+│   └── results-phone.png           screenshot for the README
 ├── scripts/
 │   └── setup-tables.mjs            create the season, fund the bell escrow, create and delegate tables
 └── app/
