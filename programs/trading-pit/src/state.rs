@@ -1,6 +1,9 @@
 use anchor_lang::prelude::*;
 
 pub const TABLE_SEED: &[u8] = b"pit-table";
+pub const SEASON_SEED: &[u8] = b"season";
+pub const SEASON_LEN: usize = 10;
+pub const SEASON_TABLES: usize = 8;
 pub const MAX_SEATS: usize = 8;
 pub const TAPE_LEN: usize = 24;
 pub const HISTORY_LEN: usize = 96;
@@ -91,6 +94,26 @@ pub struct HallEntry {
     pub name: [u8; NAME_LEN],
     pub pnl: i64,
     pub round: u32,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct Season {
+    pub bump: u8,
+    pub rounds: u32,
+    pub fills: u64,
+    pub last_ts: i64,
+    pub last_round: [u32; SEASON_TABLES],
+    pub champions: [Champion; SEASON_LEN],
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Champion {
+    pub name: [u8; NAME_LEN],
+    pub pnl: i64,
+    pub table_id: u8,
+    pub round: u32,
+    pub ts: i64,
 }
 
 impl Seat {

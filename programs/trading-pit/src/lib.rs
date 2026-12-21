@@ -1,11 +1,12 @@
 use anchor_lang::prelude::*;
 use ephemeral_rollups_sdk::anchor::ephemeral;
 use ephemeral_rollups_sdk::cpi::DelegateConfig;
-use ephemeral_rollups_sdk::ephem::MagicIntentBundleBuilder;
+use ephemeral_rollups_sdk::ephem::{CallHandler, MagicIntentBundleBuilder};
 use ephemeral_rollups_sdk::vrf::instructions::{
     create_request_scoped_randomness_ix, RequestRandomnessParams,
 };
 use ephemeral_rollups_sdk::vrf::types::SerializableAccountMeta;
+use ephemeral_rollups_sdk::{ActionArgs, ShortAccountMeta};
 
 pub mod contexts;
 pub mod errors;
@@ -131,6 +132,59 @@ pub mod trading_pit {
         require!(table.status == STATUS_LIVE, PitError::NotLive);
         require!(now >= table.end_ts, PitError::BellNotRung);
         market::close_round(table);
+        Ok(())
+    }
+
+    pub fn create_season(ctx: Context<CreateSeason>) -> Result<()> {
+        ctx.accounts.season.bump = ctx.bumps.season;
+        Ok(())
+    }
+
+    pub fn close_and_record(ctx: Context<CloseAndRecord>) -> Result<()> {
+        let now = now()?;
+        {
+            let table = &mut ctx.accounts.table;
+            require!(table.status == STATUS_LIVE, PitError::NotLive);
+            require!(now >= table.end_ts, PitError::BellNotRung);
+            market::close_round(table);
+        }
+        ctx.accounts.table.exit(&crate::ID)?;
+        let action = CallHandler {
+            destination_program: crate::ID,
+            accounts: vec![
+                ShortAccountMeta {
+                    pubkey: ctx.accounts.season.key().to_bytes().into(),
+                    is_writable: true,
+                },
+                ShortAccountMeta {
+                    pubkey: ctx.accounts.table.key().to_bytes().into(),
+                    is_writable: false,
+                },
+            ],
+            args: ActionArgs::new(anchor_lang::InstructionData::data(&crate::instruction::RecordRound {})),
+            escrow_authority: ctx.accounts.payer.to_account_info(),
+            compute_units: 200_000,
+        };
+        MagicIntentBundleBuilder::new(
+            ctx.accounts.payer.to_account_info(),
+            ctx.accounts.magic_context.to_account_info(),
+            ctx.accounts.magic_program.to_account_info(),
+        )
+        .commit(&[ctx.accounts.table.to_account_info()])
+        .add_post_commit_actions([action])
+        .build_and_invoke()?;
+        Ok(())
+    }
+
+    pub fn record_round(ctx: Context<RecordRound>) -> Result<()> {
+        let table = {
+            let data = ctx.accounts.table.try_borrow_data()?;
+            Table::try_deserialize_unchecked(&mut &data[..])?
+        };
+        let expected = Pubkey::create_program_address(&[TABLE_SEED, &[table.table_id], &[table.bump]], &crate::ID)
+            .map_err(|_| error!(PitError::Unauthorized))?;
+        require_keys_eq!(expected, ctx.accounts.table.key(), PitError::Unauthorized);
+        market::record_season(&mut ctx.accounts.season, &table, now()?);
         Ok(())
     }
 

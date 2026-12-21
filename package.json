@@ -2,11 +2,16 @@
   "name": "trading-pit",
   "private": true,
   "type": "module",
-  "workspaces": ["app"],
+  "workspaces": [
+    "app"
+  ],
   "scripts": {
     "dev": "npm run dev -w app",
     "build": "npm run build -w app",
     "program:build": "cd programs/trading-pit && cargo build-sbf --sbf-out-dir ../../target/deploy",
     "tables": "node scripts/setup-tables.mjs"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.98.4"
   }
 }

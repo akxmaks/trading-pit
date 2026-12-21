@@ -154,3 +154,34 @@ export const decodeTable = (data: Uint8Array): Table => {
     hall,
   };
 };
+
+export type Champion = { name: string; pnl: number; tableId: number; round: number; ts: number };
+
+export type Season = { rounds: number; fills: number; lastTs: number; champions: Champion[] };
+
+const CHAMPIONS_AT = 61;
+const CHAMPION_SIZE = 37;
+
+export const decodeSeason = (data: Uint8Array): Season => {
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const champions: Champion[] = [];
+  for (let i = 0; i < 10; i++) {
+    const at = CHAMPIONS_AT + i * CHAMPION_SIZE;
+    if (at + CHAMPION_SIZE > data.length) break;
+    const round = view.getUint32(at + 25, true);
+    if (round === 0) continue;
+    champions.push({
+      name: decodeName(data.subarray(at, at + 16)),
+      pnl: Number(view.getBigInt64(at + 16, true)),
+      tableId: view.getUint8(at + 24),
+      round,
+      ts: Number(view.getBigInt64(at + 29, true)),
+    });
+  }
+  return {
+    rounds: view.getUint32(9, true),
+    fills: Number(view.getBigUint64(13, true)),
+    lastTs: Number(view.getBigInt64(21, true)),
+    champions,
+  };
+};

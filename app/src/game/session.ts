@@ -11,7 +11,7 @@ import {
   tableAddress,
   tradeIx,
 } from "../chain/instructions";
-import { SendResult, rollup } from "../chain/rollup";
+import { SendResult, ringClosingBell, rollup } from "../chain/rollup";
 import { PitView, toView } from "./view";
 
 type Events = {
@@ -19,7 +19,7 @@ type Events = {
   ticks: (ticks: Tick[], table: Table) => void;
   fill: (result: SendResult, side: number, size: number) => void;
   status: (message: string, tone: "info" | "error") => void;
-  commit: (signature: string) => void;
+  commit: (signature: string, viaAction: boolean) => void;
 };
 
 type Listeners = { [K in keyof Events]: Events[K][] };
@@ -123,11 +123,18 @@ export class PitSession {
     const closeTried = this.closeTry.round === table.round && clock - this.closeTry.at < 2500;
     if (bellDue && !closeTried) {
       this.closeTry = { round: table.round, at: clock };
+      const rung = await ringClosingBell(this.tableId);
+      if (rung) {
+        this.emit("commit", rung, true);
+        await this.refresh();
+        return;
+      }
+      if (this.table?.status !== STATUS_LIVE) return;
       const closed = await rollup.send(this.key, [closeRoundIx(this.key.publicKey, this.address)]);
       if (closed.error) return;
       await this.refresh();
       const committed = await rollup.send(this.key, [commitTableIx(this.key.publicKey, this.address)]);
-      if (!committed.error) this.emit("commit", committed.signature);
+      if (!committed.error) this.emit("commit", committed.signature, false);
     }
   }
 

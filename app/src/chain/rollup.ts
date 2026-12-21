@@ -120,6 +120,11 @@ export class Rollup {
     return infos.map((info) => (info ? new Uint8Array(info.data) : null));
   }
 
+  async readBase(address: PublicKey): Promise<Uint8Array | null> {
+    const info = await this.base.getAccountInfo(address, "confirmed");
+    return info ? new Uint8Array(info.data) : null;
+  }
+
   async lastBaseCommit(address: PublicKey): Promise<string | null> {
     try {
       const signatures = await this.base.getSignaturesForAddress(address, { limit: 1 });
@@ -129,5 +134,16 @@ export class Rollup {
     }
   }
 }
+
+export const ringClosingBell = async (tableId: number): Promise<string | null> => {
+  try {
+    const response = await fetch(`/api/bell?table=${tableId}`, { method: "POST" });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { signature?: string };
+    return body.signature ?? null;
+  } catch {
+    return null;
+  }
+};
 
 export const rollup = new Rollup();

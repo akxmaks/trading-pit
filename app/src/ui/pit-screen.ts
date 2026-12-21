@@ -23,7 +23,7 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
   const floor = new PitFloor();
   const tape = new Tape();
   const controls = new Controls((side, size) => void session.trade(side, size));
-  const results = new Results({ ringBell: () => void ringBell(), lobby: () => (location.hash = "") });
+  const results = new Results({ ringBell: () => void ringBell(), lobby: () => (location.hash = "") }, TABLE_NAMES[tableId] ?? `Pit ${tableId}`);
   const ticker = new Ticker("Recent fills and news");
   ticker.replace([
     { label: CONTRACT_CODE, value: "pork bellies, March", tone: "plain" },
@@ -130,7 +130,7 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
     board.update(view);
     floor.update(view);
     controls.update(view);
-    results.update(view, session.address.toBase58());
+    results.update(view);
     paintStage(view);
     clock.textContent = view.phase === "live" ? formatClock(view.secondsLeft) : view.phase === "closed" ? "Closed" : view.phase === "bell" ? "Bell" : "1:30";
     clock.classList.toggle("urgent", view.phase === "live" && view.secondsLeft <= 10);
@@ -188,7 +188,7 @@ export const mountPit = (root: HTMLElement, tableId: number): { dispose(): void 
     status.className = `status-line ${tone}`;
   });
 
-  session.on("commit", (signature) => results.setCommit(signature));
+  session.on("commit", (signature, viaAction) => results.setCommit(signature, viaAction));
 
   board.el.append(flash);
   const screen = h("div", { class: "pit-screen" });

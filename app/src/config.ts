@@ -19,6 +19,8 @@ export const TABLE_NAMES: Record<number, string> = {
   4: "Rookie pit",
 };
 
+export const APP_URL = "https://trading-pit-game.vercel.app";
+
 export const CONTRACT = "Pork bellies";
 export const CONTRACT_CODE = "PB H27";
 

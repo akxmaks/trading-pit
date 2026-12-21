@@ -184,3 +184,36 @@ pub fn enter_hall(table: &mut Table, name: [u8; NAME_LEN], pnl: i64, round: u32)
         table.hall[slot] = HallEntry { name, pnl, round };
     }
 }
+
+pub fn record_season(season: &mut Season, table: &Table, now: i64) -> bool {
+    let slot = table.table_id as usize % SEASON_TABLES;
+    if table.status != STATUS_CLOSED || table.round <= season.last_round[slot] {
+        return false;
+    }
+    season.last_round[slot] = table.round;
+    season.rounds += 1;
+    season.fills += table.seats.iter().map(|seat| seat.trades as u64).sum::<u64>();
+    season.last_ts = now;
+    let winner = table.winner_seat as usize;
+    if winner >= MAX_SEATS {
+        return true;
+    }
+    let seat = table.seats[winner];
+    if seat.is_empty() || seat.final_pnl <= 0 {
+        return true;
+    }
+    let entry = Champion {
+        name: seat.name,
+        pnl: seat.final_pnl,
+        table_id: table.table_id,
+        round: table.round,
+        ts: now,
+    };
+    if let Some(slot) = season.champions.iter().position(|c| c.round == 0 || entry.pnl > c.pnl) {
+        for i in (slot + 1..SEASON_LEN).rev() {
+            season.champions[i] = season.champions[i - 1];
+        }
+        season.champions[slot] = entry;
+    }
+    true
+}

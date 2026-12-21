@@ -13,6 +13,8 @@ trading-pit/
 ├── README.md                       what it is, how to play, how to run
 ├── package.json                    npm workspace and root scripts
 ├── vercel.json                     static build settings
+├── api/
+│   └── bell.js                     Vercel function that rings the closing bell with the bell key
 ├── Anchor.toml                     program id and cluster
 ├── Cargo.toml                      Rust workspace
 ├── Cargo.lock                      pinned crate versions
@@ -29,7 +31,7 @@ trading-pit/
 │   ├── pit-desktop.png             screenshot for the README
 │   └── pit-phone.png               screenshot for the README
 ├── scripts/
-│   └── setup-tables.mjs            create and delegate the pit tables from the deployer key
+│   └── setup-tables.mjs            create the season, fund the bell escrow, create and delegate tables
 └── app/
     ├── index.html                  single page shell
     ├── package.json                vite, typescript, @solana/web3.js
@@ -60,6 +62,8 @@ trading-pit/
         │   ├── tape.ts             ticker tape of fills and news
         │   ├── results.ts          round result and hall of fame
         │   ├── ticker.ts           scrolling ticker of fills, news and prices
+        │   ├── hall.ts             season hall of fame read from Solana devnet
+        │   ├── share.ts            result card image and share to X
         │   ├── effects.ts          flying tickets, screen quake, bell stamps, confetti
         │   └── sound.ts            bell, fills and news chime made with Web Audio
         └── styles/
@@ -94,7 +98,10 @@ On the program side `lib.rs` only routes. Rules live in `market.rs` and `news.rs
 | `trade`           | Rollup | seated trader      | buys or sells 1 to 3 lots at the post-impact price |
 | `request_news`    | Rollup | anyone             | asks the VRF oracle for randomness, at most every 15 s |
 | `news_callback`   | Rollup | VRF oracle         | picks a headline and shocks the price |
-| `close_round`     | Rollup | anyone after the bell | marks every book to the last price, picks the winner, updates the hall of fame |
+| `create_season`   | Solana | deployer          | creates the season PDA `["season"]`, the hall of fame for all pits |
+| `close_and_record`| Rollup | bell key (server) | closes the round, commits the table and schedules a Magic Action that calls `record_round` on Solana |
+| `record_round`    | Solana | Magic Action      | reads the committed table and writes the round and its winner into the season |
+| `close_round`     | Rollup | anyone after the bell | fallback close: marks every book, picks the winner, updates the table hall of fame |
 | `commit_table`    | Rollup | anyone             | commits the table state to Solana right away |
 | `undelegate_table`| Rollup | deployer           | commits and returns the table to Solana |
 
@@ -109,6 +116,7 @@ sequenceDiagram
     participant R as Ephemeral Rollup
     participant V as VRF oracle
     participant T as Trader browser
+    participant B as Bell function
 
     D->>S: create_table, delegate_table
     S-->>R: table is live on the rollup
@@ -122,9 +130,10 @@ sequenceDiagram
         V->>R: news_callback(randomness)
         R-->>T: headline and price shock
     end
-    T->>R: close_round
-    T->>R: commit_table
-    R->>S: table state committed
+    T->>B: /api/bell
+    B->>R: close_and_record (bell key)
+    R->>S: table committed
+    R->>S: Magic Action record_round writes the season
 ```
 
 ## Data contracts
@@ -156,6 +165,12 @@ sequenceDiagram
 `Tick`: `seat` u8, `side` u8 (1 buy, 2 sell, 3 news), `size` u8, `news` u8, `price` u32, `seq` u32.
 
 `HallEntry`: `name` [u8; 16], `pnl` i64, `round` u32.
+
+`Season` (one account on Solana, never delegated): `bump` u8, `rounds` u32, `fills` u64, `last_ts` i64, `last_round` [u32; 8] per table so each round is counted once, `champions` [Champion; 10].
+
+`Champion`: `name` [u8; 16], `pnl` i64, `table_id` u8, `round` u32, `ts` i64.
+
+Magic Action fees are paid from the bell key's escrow `["balance", bell, 255]` under the delegation program, funded once by the deployer. The bell key never leaves the Vercel environment. If the bell function is down, the browser closes the round itself with `close_round` and `commit_table`.
 
 Money: prices are in cents, one lot is 100 units, so a 1% move on one lot at $100 is $100.
 Equity is `cash + position × price × 100`. A fill happens at the price after its own impact, so a trader cannot profit from pushing the price alone.

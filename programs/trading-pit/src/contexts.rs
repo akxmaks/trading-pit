@@ -87,3 +87,34 @@ pub struct UndelegateTable<'info> {
     #[account(mut, constraint = table.authority == payer.key() @ PitError::Unauthorized)]
     pub table: Box<Account<'info, Table>>,
 }
+
+#[derive(Accounts)]
+pub struct CreateSeason<'info> {
+    #[account(mut)]
+    pub authority: Signer<'info>,
+    #[account(init, payer = authority, space = 8 + Season::INIT_SPACE, seeds = [SEASON_SEED], bump)]
+    pub season: Box<Account<'info, Season>>,
+    pub system_program: Program<'info, System>,
+}
+
+#[commit]
+#[derive(Accounts)]
+pub struct CloseAndRecord<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(mut)]
+    pub table: Box<Account<'info, Table>>,
+    #[account(seeds = [SEASON_SEED], bump)]
+    pub season: UncheckedAccount<'info>,
+}
+
+#[derive(Accounts)]
+pub struct RecordRound<'info> {
+    #[account(mut, seeds = [SEASON_SEED], bump = season.bump)]
+    pub season: Box<Account<'info, Season>>,
+    pub table: UncheckedAccount<'info>,
+    #[account(address = crate::ID)]
+    pub source_program: UncheckedAccount<'info>,
+    pub escrow_auth: UncheckedAccount<'info>,
+    pub escrow: UncheckedAccount<'info>,
+}

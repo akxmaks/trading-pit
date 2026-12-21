@@ -16,6 +16,8 @@ const DISCRIMINATORS = {
 export const tableAddress = (tableId: number): PublicKey =>
   PublicKey.findProgramAddressSync([Buffer.from("pit-table"), Buffer.from([tableId])], PROGRAM_ID)[0];
 
+export const seasonAddress = PublicKey.findProgramAddressSync([Buffer.from("season")], PROGRAM_ID)[0];
+
 const vrfIdentity = PublicKey.findProgramAddressSync([Buffer.from("identity")], PROGRAM_ID)[0];
 
 const build = (

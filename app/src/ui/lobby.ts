@@ -6,6 +6,7 @@ import { loadProfile, saveProfile } from "../game/profile";
 import { PitView, Trader, formatClock, formatPct, formatPrice, phaseOf } from "../game/view";
 import { h } from "./dom";
 import { PitFloor } from "./pit";
+import { SeasonBoard } from "./hall";
 import { Ticker } from "./ticker";
 
 const DEMO_NAMES = ["Big Al", "Rosie", "Lefty", "Moose", "Mags", "Duke"];
@@ -65,6 +66,7 @@ export const mountLobby = (root: HTMLElement): { dispose(): void } => {
 
   const tableList = h("ol", { class: "table-list" });
   const ticker = new Ticker("Prices on the floor");
+  const seasonBoard = new SeasonBoard();
   ticker.replace([{ label: CONTRACT, value: "open outcry on a MagicBlock Ephemeral Rollup", tone: "plain" }]);
   const statFills = h("strong", {}, "—");
   const statRounds = h("strong", {}, "—");
@@ -163,12 +165,13 @@ export const mountLobby = (root: HTMLElement): { dispose(): void } => {
       ),
       ticker.el,
       h("section", { class: "tables" }, h("div", { class: "tables-head" }, h("h2", {}, "Pick a pit"), stats), tableList),
+      seasonBoard.el,
       h(
         "section",
         { class: "how" },
         h("div", {}, h("h3", {}, "No wallet, no gas"), h("p", {}, "Your browser holds a session key with zero SOL. Trades run on the rollup, where transactions are free and land in tens of milliseconds.")),
         h("div", {}, h("h3", {}, "News you cannot rig"), h("p", {}, "Every fifteen seconds the pit asks MagicBlock's VRF oracle for randomness. The callback picks a headline and shocks the price for everyone at once.")),
-        h("div", {}, h("h3", {}, "Settled on Solana"), h("p", {}, "At the closing bell the program marks every book to the last price, writes the winner to the table's hall of fame and commits it to Solana devnet.")),
+        h("div", {}, h("h3", {}, "Settled by Magic Actions"), h("p", {}, "At the closing bell the program marks every book to the last price and commits the table. A Magic Action then runs on Solana devnet and writes the winner into the season hall of fame.")),
       ),
       h(
         "footer",
@@ -184,6 +187,7 @@ export const mountLobby = (root: HTMLElement): { dispose(): void } => {
       window.clearInterval(demoTimer);
       window.clearInterval(refreshTimer);
       ticker.stop();
+      seasonBoard.stop();
     },
   };
 };

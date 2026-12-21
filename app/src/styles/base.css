@@ -344,6 +344,102 @@ button {
   grid-area: action;
 }
 
+.season {
+  margin-top: 44px;
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border-radius: var(--radius-m);
+  background: var(--slip);
+  color: var(--slip-ink);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+}
+
+.season-head h2 {
+  margin: 0 0 6px;
+  font: 900 34px/1 var(--display);
+}
+
+.season-head p {
+  margin: 0 0 14px;
+  max-width: 40em;
+  color: #4b5563;
+}
+
+.season-head a {
+  color: #8a4b00;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.season .floor-stats {
+  margin-bottom: 12px;
+}
+
+.season .floor-stats dt {
+  color: #6b7280;
+}
+
+.season .floor-stats dd {
+  color: #1d2433;
+}
+
+.season-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.season-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.season-row.is-top {
+  background: linear-gradient(90deg, #fff1bd, #fff 70%);
+}
+
+.season-rank {
+  font: 900 22px/1 var(--display);
+}
+
+.season-name {
+  display: grid;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.season-name small {
+  font-weight: 500;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.season-pnl {
+  font: 900 24px/1 var(--display);
+  color: #148a4c;
+  font-variant-numeric: tabular-nums;
+}
+
+.season-empty {
+  color: #6b7280;
+}
+
+@media (min-width: 860px) {
+  .season {
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: start;
+    padding: 28px;
+  }
+}
+
 .how {
   margin-top: 44px;
   display: grid;
