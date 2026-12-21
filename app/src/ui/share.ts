@@ -36,15 +36,17 @@ const ledText = (ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
   octx.textBaseline = "top";
   octx.fillStyle = "#fff";
   octx.fillText(text, 0, 10);
+  const dot = document.createElement("canvas");
+  dot.width = 6;
+  dot.height = 6;
+  const dctx = dot.getContext("2d") as CanvasRenderingContext2D;
+  dctx.fillStyle = color;
+  dctx.beginPath();
+  dctx.arc(3, 3, 2.4, 0, Math.PI * 2);
+  dctx.fill();
   octx.globalCompositeOperation = "source-in";
-  octx.fillStyle = color;
-  for (let dy = 0; dy < off.height; dy += 6) {
-    for (let dx = 0; dx < off.width; dx += 6) {
-      octx.beginPath();
-      octx.arc(dx + 3, dy + 3, 2.3, 0, Math.PI * 2);
-      octx.fill();
-    }
-  }
+  octx.fillStyle = octx.createPattern(dot, "repeat") as CanvasPattern;
+  octx.fillRect(0, 0, off.width, off.height);
   ctx.save();
   ctx.shadowColor = color;
   ctx.shadowBlur = 24;
@@ -109,6 +111,11 @@ const trader = (ctx: CanvasRenderingContext2D, cx: number, cy: number, scale: nu
   ctx.quadraticCurveTo(11, -27, 10.5, -15);
   ctx.quadraticCurveTo(6, -21, 0, -21);
   ctx.quadraticCurveTo(-6, -21, -10.5, -15);
+  ctx.fill();
+  ctx.fillStyle = "#1b1b1b";
+  ctx.beginPath();
+  ctx.arc(-3.6, -14.5, 1.2, 0, Math.PI * 2);
+  ctx.arc(3.6, -14.5, 1.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = "#5b1f17";
   ctx.beginPath();
